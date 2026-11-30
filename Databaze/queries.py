@@ -1,4 +1,4 @@
-from sqlalchemy import select, update
+from sqlalchemy import select, update, or_
 from Databaze.models import user, sticers
 
 
@@ -17,8 +17,20 @@ async def get_users(session):
     result=await session.execute(user1)
     return result.scalars().all()
 
+async def get_users_for_admin(session):
+    user1=select(user).where(
+        or_(user.role.not_in(['admin','owener']),
+            user.role.is_(None)))
+    result=await session.execute(user1)
+    return result.scalars().all()
+
 async def get_user_by_telegram_name(session,name):
     user1=select(user).where(user.telegram_name == name)
+    result = await session.execute(user1)
+    return result.scalar_one_or_none()
+
+async def add_admin(session,telegram_id):
+    user1=select(user).where(user.telegram_id == telegram_id)
     result = await session.execute(user1)
     return result.scalar_one_or_none()
 
@@ -30,4 +42,9 @@ async def add_sticer(session, sticer_id):
 async def update_user_role(session,telegram_id,role):
     role_request=update(user).where(user.telegram_id == telegram_id).values(role=role)
     result=await session.execute(role_request)
-    session.commit()
+    await session.commit()
+
+async def user_role(session,telegram_id):
+    role = select(user.role).where(user.telegram_id == telegram_id)
+    result = await session.execute(role)
+    return result.scalar_one_or_none()

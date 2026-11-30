@@ -12,13 +12,15 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, ReplyKeyboardRemove, FSInputFile, CallbackQuery
 from aiogram.utils import keyboard
 
+from filter import Filter_role
 from leave_router import leave_router
 from Databaze.engine import session_maker, create_db
-from Databaze.queries import add_user, get_user, get_users, get_user_by_telegram_name
+from Databaze.queries import add_user, get_user, get_users, get_user_by_telegram_name, add_admin, update_user_role, \
+    get_users_for_admin, user_role
 from buttons_text import Buttons
 from handlers.media_handler import media_router
 from keyboards import home, start, як_справи, message_kb, Yhaker29, Clicker, pets_h_or_e, pets_dog_or_cat, \
-    pets_bool_or_goat
+    pets_bool_or_goat, new_admin_list
 from state import Menu
 from config import settings
 
@@ -38,19 +40,19 @@ async def command_start_handler(message: Message) -> None:
         if not user:
             await add_user (session=session, telegram_id=message.from_user.id, telegram_name=message.from_user.full_name,user_name=message.from_user.username)
 
-@dp.message(F.text==Buttons.all_rosilka)
+@dp.message(F.text==Buttons.all_rosilka,Filter_role("admin"))
 async def all_rosilka_buttons(message: Message,state) -> None:
     await message.answer(text="Ведіть повідомлення яку хочите відіслати всім")
     await state.set_state(Menu.all_rosilka)
 
-@dp.message(F.text==Buttons.message)
+@dp.message(F.text==Buttons.message,Filter_role("admin"))
 async def message_buttons(message: Message,state) -> None:
     async with session_maker() as session:
         users=await get_users(session)
     await message.answer(text="Натисніть на користувача якому ви хочете надіслати повідомлення",reply_markup=message_kb(users))
     await state.set_state(Menu.message)
 
-@dp.message(Menu.message)
+@dp.message(Menu.message,Filter_role("admin"))
 async def message_buttons(message: Message,state) -> None:
     user=message.text
     async with session_maker() as session:
@@ -64,17 +66,19 @@ async def message_buttons(message: Message,state) -> None:
         else:
             await message.answer(text=f"Вибери існуйочого користувача!!! геній")
 
-@dp.message(Menu.message_state)
+@dp.message(Menu.message_state,Filter_role("admin"))
 async def message_buttons(message: Message,state) -> None:
+    async with session_maker() as sesion:
+        user_role1 = await user_role(sesion, message.from_user.id)
     text=message.text
     data=await state.get_data()
     user=data.get("user1")
     user1_name= data.get("user1_name")
     await message.copy_to(chat_id=user)
     await state.set_state(None)
-    await message.answer(text=f"Це повідомлення надіслано до {user1_name}",reply_markup=home(message.from_user.id))
+    await message.answer(text=f"Це повідомлення надіслано до {user1_name}",reply_markup=home(user_role1=="admin"))
 
-@dp.message(Menu.all_rosilka)
+@dp.message(Menu.all_rosilka,Filter_role("admin"))
 async def  all_rosilka_buttons(message: Message,state) -> None:
     await state.set_state(None)
     async with session_maker() as session:
@@ -88,7 +92,9 @@ async def  all_rosilka_buttons(message: Message,state) -> None:
 
 @dp.message(F.text == "/command1")
 async def echo_handler(message: Message, state) -> None:
-    await message.answer(text="1", reply_markup=home(message.from_user.id))
+    async with session_maker() as sesion:
+        user_role1 = await user_role(sesion, message.from_user.id)
+    await message.answer(text="1", reply_markup=home(user_role1=="admin"))
 
 
 @dp.message(F.photo)
@@ -133,20 +139,25 @@ async def echo_handler(message: Message, state) -> None:
 
 @dp.message(F.text == "погано")
 async def echo_handler(message: Message, state) -> None:
-    await message.answer(text=f"що сталося?", reply_markup=home(message.from_user.id))
+    async with session_maker() as sesion:
+        user_role1 = await user_role(sesion, message.from_user.id)
+    await message.answer(text=f"що сталося?", reply_markup=home(user_role1=="admin"))
 
 
 @dp.message(F.text == "середнье")
 async def echo_handler(message: Message, state) -> None:
-    await message.answer(text=f"це добре!", reply_markup=home(message.from_user.id))
+    async with session_maker() as sesion:
+        user_role1 = await user_role(sesion, message.from_user.id)
+    await message.answer(text=f"це добре!", reply_markup=home(user_role1=="admin"))
 
 
 @dp.message(F.text == Buttons.roblox)
 async def echo_handler(message: Message) -> None:
+    async with session_maker() as sesion:
+        user_role1 = await user_role(sesion, message.from_user.id)
     await message.answer(
         text=f"РОООООООООООООООООООООООООООООООООООООООООООООООООООООООБЛОКС!!!!!!!",
-        reply_markup=home(message.from_user.id),
-    )
+        reply_markup=home(user_role1=="admin"))
     await message.answer_sticker(
         sticker=(
             "CAACAgIAAxkBAAIPHGqQPHqdpiJSXXliRrLJ7VoqawWZAALohwACozrASKe8I-gTzQHwPQQ"
@@ -265,6 +276,29 @@ async def echo_handler(message: Message, state):
         clicks=0
     await message.answer("Клікер ЗАПУЩЕНО!",reply_markup=Clicker(clicks))
 
+@dp.message(F.text=="add admin")
+async def echo_handler(message: Message, state):
+    await state.set_state(None)
+    async with session_maker() as sesion:
+        users=await get_users_for_admin(sesion)
+    await message.answer(text="виберіть користувача",reply_markup=new_admin_list(users))
+
+@dp.callback_query(F.data.startswith("add_admin"))
+async def add_admin (callback_query: CallbackQuery):
+    async with session_maker() as sesion:
+        await update_user_role(sesion,int(callback_query.data.split("add_admin")[1]),"admin")
+        await callback_query.answer(text="admin added!")
+        await callback_query.message.delete()
+    pass
+
+@dp.message(Menu.add_admin)
+async def echo_handler(message: Message, state):
+    await state.set_state(None)
+    async with session_maker() as sesion:
+        user=await add_admin (sesion,int(message.text))
+        if user:
+            await update_user_role(sesion,int(message.text),"admin")
+
 @dp.message(F.text=="Yhaker29")
 async def echo_handler(message: Message, state) -> None:
     await message.answer(text="kjhbrenkmldcnbjmd xdtnblvkmjcndshn jrenm jfeygdfvdfk ",reply_markup=Yhaker29())
@@ -272,7 +306,9 @@ async def echo_handler(message: Message, state) -> None:
 
 @dp.message(F.text == "добре")
 async def echo_handler(message: Message, state) -> None:
-    await message.answer(text=f"класно!", reply_markup=home(message.from_user.id))
+    async with session_maker() as sesion:
+        user_role1 = await user_role(sesion, message.from_user.id)
+    await message.answer(text=f"класно!", reply_markup=home(user_role1=="admin"))
 
 
 @dp.message(F.text == "Дай фото")

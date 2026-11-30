@@ -6,3 +6,4 @@ class Menu(StatesGroup):
     mood=State()
     all_rosilka=State()
     message=State()
+    add_admin=State()

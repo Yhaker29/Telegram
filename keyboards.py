@@ -4,10 +4,10 @@ from buttons_text import Buttons, admin_buttons
 from config import settings
 
 
-def home(admin_ID=None):
+def home(isadmin=None):
     keyboard = ReplyKeyboardBuilder()
     for btn in admin_buttons:
-        if admin_ID==settings.ADMIN_ID:
+        if isadmin:
 
                 # keyboard.button(text=btn, style="danger")
             keyboard.button(text=btn,style=admin_buttons.get(btn))
@@ -80,4 +80,10 @@ def pets_bool_or_goat():
     keyboard = InlineKeyboardBuilder()
     keyboard.button(text="бик", callback_data="pets_bool")
     keyboard.button(text="козел", callback_data="pets_goat")
+    return keyboard.adjust(2).as_markup(resize_keyboard=True)
+
+def new_admin_list(users):
+    keyboard = InlineKeyboardBuilder()
+    for user in users:
+        keyboard.button(text=user.telegram_name,callback_data=f"add_admin {user.telegram_id}")
     return keyboard.adjust(2).as_markup(resize_keyboard=True)
