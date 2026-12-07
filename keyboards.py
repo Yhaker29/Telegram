@@ -1,5 +1,7 @@
 from aiogram.types import WebAppInfo
 from aiogram.utils.keyboard import ReplyKeyboardBuilder,InlineKeyboardBuilder
+from sqlalchemy.testing.suite.test_reflection import users
+
 from buttons_text import Buttons, admin_buttons
 from config import settings
 
@@ -80,10 +82,19 @@ def pets_bool_or_goat():
     keyboard = InlineKeyboardBuilder()
     keyboard.button(text="бик", callback_data="pets_bool")
     keyboard.button(text="козел", callback_data="pets_goat")
+    keyboard.button(text="PATRICK", callback_data="PATRICK")
     return keyboard.adjust(2).as_markup(resize_keyboard=True)
 
 def new_admin_list(users):
     keyboard = InlineKeyboardBuilder()
     for user in users:
         keyboard.button(text=user.telegram_name,callback_data=f"add_admin {user.telegram_id}")
+    keyboard.button(text="скасувати",callback_data=f"cancel_add_admin", style='danger')
     return keyboard.adjust(2).as_markup(resize_keyboard=True)
+
+def delete_admin(users):
+    keyboard = InlineKeyboardBuilder()
+    for user in users:
+        keyboard.button(text=user.telegram_name, callback_data=f"delete_admin {user.telegram_id}")
+        keyboard.button(text="скасувати", callback_data=f"cancel_add_admin", style='danger')
+        return keyboard.adjust(2).as_markup(resize_keyboard=True)

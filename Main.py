@@ -16,11 +16,11 @@ from filter import Filter_role
 from leave_router import leave_router
 from Databaze.engine import session_maker, create_db
 from Databaze.queries import add_user, get_user, get_users, get_user_by_telegram_name, add_admin, update_user_role, \
-    get_users_for_admin, user_role
+    get_users_for_admin, user_role, get_admins
 from buttons_text import Buttons
 from handlers.media_handler import media_router
 from keyboards import home, start, як_справи, message_kb, Yhaker29, Clicker, pets_h_or_e, pets_dog_or_cat, \
-    pets_bool_or_goat, new_admin_list
+    pets_bool_or_goat, new_admin_list, delete_admin
 from state import Menu
 from config import settings
 
@@ -34,6 +34,7 @@ dp.include_router(leave_router)
 async def command_start_handler(message: Message) -> None:
     await message.answer(
         text=f"Привіт, {html.bold(message.from_user.full_name)}!", reply_markup=start()
+
     )
     async with session_maker() as session:
         user=await get_user(session,message.from_user.id)
@@ -94,7 +95,7 @@ async def  all_rosilka_buttons(message: Message,state) -> None:
 async def echo_handler(message: Message, state) -> None:
     async with session_maker() as sesion:
         user_role1 = await user_role(sesion, message.from_user.id)
-    await message.answer(text="1", reply_markup=home(user_role1=="admin"))
+    await message.answer(text="1", reply_markup=home())
 
 
 @dp.message(F.photo)
@@ -141,14 +142,14 @@ async def echo_handler(message: Message, state) -> None:
 async def echo_handler(message: Message, state) -> None:
     async with session_maker() as sesion:
         user_role1 = await user_role(sesion, message.from_user.id)
-    await message.answer(text=f"що сталося?", reply_markup=home(user_role1=="admin"))
+    await message.answer(text=f"що сталося?", reply_markup=home())
 
 
 @dp.message(F.text == "середнье")
 async def echo_handler(message: Message, state) -> None:
     async with session_maker() as sesion:
         user_role1 = await user_role(sesion, message.from_user.id)
-    await message.answer(text=f"це добре!", reply_markup=home(user_role1=="admin"))
+    await message.answer(text=f"це добре!", reply_markup=home())
 
 
 @dp.message(F.text == Buttons.roblox)
@@ -203,61 +204,62 @@ async def echo_handler(query: CallbackQuery,state):
     data=await state.get_data()
     await query.message.edit_text(text=f"ваш рахунок {data.get("clicks")} був завершений")
 
-# @dp.callback_query()
-# async def echo_handler(query: CallbackQuery) -> None:
-    # await query.message.edit_text("ти стаоауиютворпулш дуипіпорівррнетпідтомичм")
-    # time.sleep(5)
-    # await query.message.edit_text("ти зрозумів?")
-    # time.sleep(2)
-    # await query.message.edit_text("лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
-    #                               "у-лігу-лігу-лігу-лігу"
-    #                               "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
-    #                               "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
-    #                               "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
-    #                               "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
-    #                               "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
-    #                               "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу"
-    #                               "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
-    #                               "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
-    #                               "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
-    #                               "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу"
-    #                               "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
-    #                               "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
-    #                               "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
-    #                               "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу"
-    #                               "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
-    #                               "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
-    #                               "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
-    #                               "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу"
-    #                               "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
-    #                               "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
-    #                               "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
-    #                               "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
-    #                               "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
-    #                               "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
-    #                               "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу"
-    #                               "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
-    #                               "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
-    #                               "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
-    #                               "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу")
-    # await query.message.answer_sticker(
-    #     sticker=(
-    #             "CAACAgIAAxkBAAIHEGrk22ZbBX279IPuE5Frip_lg5JAAALeAAOWn4wOxNomL8VTYbQ9BA"))
+@dp.callback_query(F.data.startswith("PATRICK"))
+async def echo_handler(query: CallbackQuery) -> None:
+    await query.answer(text="розмова з ПАТРІКОМ")
+    await query.message.edit_text("ти стаоауиютворпулш дуипіпорівррнетпідтомичм")
+    time.sleep(5)
+    await query.message.edit_text("ти зрозумів?")
+    time.sleep(2)
+    await query.message.edit_text("лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
+                                  "у-лігу-лігу-лігу-лігу"
+                                  "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
+                                  "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
+                                  "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
+                                  "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
+                                  "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
+                                  "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу"
+                                  "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
+                                  "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
+                                  "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
+                                  "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу"
+                                  "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
+                                  "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
+                                  "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
+                                  "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу"
+                                  "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
+                                  "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
+                                  "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
+                                  "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу"
+                                  "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
+                                  "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
+                                  "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
+                                  "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
+                                  "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
+                                  "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лі"
+                                  "гу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу"
+                                  "-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-л"
+                                  "ігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-ліг"
+                                  "у-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-"
+                                  "лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу-лігу")
+    await query.message.answer_sticker(
+        sticker=(
+                "CAACAgIAAxkBAAIHEGrk22ZbBX279IPuE5Frip_lg5JAAALeAAOWn4wOxNomL8VTYbQ9BA"))
     # info=query.data
     # list_info=info.split("*")
     # if list_info[1]=="100":
@@ -276,14 +278,14 @@ async def echo_handler(message: Message, state):
         clicks=0
     await message.answer("Клікер ЗАПУЩЕНО!",reply_markup=Clicker(clicks))
 
-@dp.message(F.text=="add admin")
+@dp.message(F.text=="add admin",Filter_role("admin"))
 async def echo_handler(message: Message, state):
     await state.set_state(None)
     async with session_maker() as sesion:
         users=await get_users_for_admin(sesion)
     await message.answer(text="виберіть користувача",reply_markup=new_admin_list(users))
 
-@dp.callback_query(F.data.startswith("add_admin"))
+@dp.callback_query(F.data.startswith("add_admin"),Filter_role("admin"))
 async def add_admin (callback_query: CallbackQuery):
     async with session_maker() as sesion:
         await update_user_role(sesion,int(callback_query.data.split("add_admin")[1]),"admin")
@@ -291,13 +293,33 @@ async def add_admin (callback_query: CallbackQuery):
         await callback_query.message.delete()
     pass
 
-@dp.message(Menu.add_admin)
+@dp.message(Menu.add_admin,Filter_role("admin"))
 async def echo_handler(message: Message, state):
     await state.set_state(None)
     async with session_maker() as sesion:
         user=await add_admin (sesion,int(message.text))
         if user:
             await update_user_role(sesion,int(message.text),"admin")
+
+@dp.callback_query(F.data.startswith("cancel_add_admin"),Filter_role("admin"))
+async def cancel_add_admin (callback_query: CallbackQuery):
+    await callback_query.message.delete()
+    await callback_query.answer(text="canceled!")
+
+@dp.message(F.text=="delete admin",Filter_role("admin"))
+async def echo_handler(message: Message, state):
+    await state.set_state(None)
+    async with session_maker() as sesion:
+        users=await get_admins(sesion)
+    await message.answer(text="виберіть користувача", reply_markup=delete_admin(users))
+
+@dp.callback_query(F.data.startswith("delete_admin"),Filter_role("admin"))
+async def add_admin (callback_query: CallbackQuery):
+    async with session_maker() as sesion:
+        await update_user_role(sesion, int(callback_query.data.split("delete_admin")[1]), "host")
+        await callback_query.answer(text="admin deleted!")
+        await callback_query.message.delete()
+    pass
 
 @dp.message(F.text=="Yhaker29")
 async def echo_handler(message: Message, state) -> None:
@@ -309,7 +331,6 @@ async def echo_handler(message: Message, state) -> None:
     async with session_maker() as sesion:
         user_role1 = await user_role(sesion, message.from_user.id)
     await message.answer(text=f"класно!", reply_markup=home(user_role1=="admin"))
-
 
 @dp.message(F.text == "Дай фото")
 async def echo_handler(message: Message) -> None:

@@ -48,3 +48,8 @@ async def user_role(session,telegram_id):
     role = select(user.role).where(user.telegram_id == telegram_id)
     result = await session.execute(role)
     return result.scalar_one_or_none()
+
+async def get_admins(session):
+    user1=select(user).where(user.role=="admin")
+    result=await session.execute(user1)
+    return result.scalars().all()
