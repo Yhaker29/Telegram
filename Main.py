@@ -34,8 +34,8 @@ dp.include_router(leave_router)
 async def command_start_handler(message: Message) -> None:
     await message.answer(
         text=f"Привіт, {html.bold(message.from_user.full_name)}!", reply_markup=start()
-
     )
+
     async with session_maker() as session:
         user=await get_user(session,message.from_user.id)
         if not user:
@@ -95,7 +95,7 @@ async def  all_rosilka_buttons(message: Message,state) -> None:
 async def echo_handler(message: Message, state) -> None:
     async with session_maker() as sesion:
         user_role1 = await user_role(sesion, message.from_user.id)
-    await message.answer(text="1", reply_markup=home())
+    await message.answer(text="1", reply_markup=home(user_role1=="admin"))
 
 
 @dp.message(F.photo)
@@ -142,14 +142,14 @@ async def echo_handler(message: Message, state) -> None:
 async def echo_handler(message: Message, state) -> None:
     async with session_maker() as sesion:
         user_role1 = await user_role(sesion, message.from_user.id)
-    await message.answer(text=f"що сталося?", reply_markup=home())
+    await message.answer(text=f"що сталося?", reply_markup=home(user_role=="admin"))
 
 
 @dp.message(F.text == "середнье")
 async def echo_handler(message: Message, state) -> None:
     async with session_maker() as sesion:
         user_role1 = await user_role(sesion, message.from_user.id)
-    await message.answer(text=f"це добре!", reply_markup=home())
+    await message.answer(text=f"це добре!", reply_markup=home(user_role=="admin"))
 
 
 @dp.message(F.text == Buttons.roblox)
