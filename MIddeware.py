@@ -6,10 +6,10 @@ from aiogram.types import Message
 
 
 class CounterMiddleware(BaseMiddleware):
-    def init(self) -> None:
+    def __init__(self) -> None:
         self.counter = 0
 
-    async def call(
+    async def __call__(
         self,
         handler,
         event: Message,

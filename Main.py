@@ -12,6 +12,7 @@ from aiogram.fsm.context import FSMContext
 from aiogram.types import Message, ReplyKeyboardRemove, FSInputFile, CallbackQuery
 from aiogram.utils import keyboard
 
+from MIddeware import CounterMiddleware
 from filter import Filter_role
 from leave_router import leave_router
 from Databaze.engine import session_maker, create_db
@@ -28,6 +29,8 @@ TOKEN = settings.TOKEN
 dp = Dispatcher()
 dp.include_router(media_router)
 dp.include_router(leave_router)
+
+dp.message.middleware(CounterMiddleware())
 
 @dp.message(F.text=='Ні',Menu.mood)
 @dp.message(CommandStart())
